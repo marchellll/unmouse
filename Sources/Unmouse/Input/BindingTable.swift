@@ -31,6 +31,7 @@ struct BindingTable {
         var toggleDrag: BindingMatcher
         var toggleRightDrag: BindingMatcher
         var toggleMiddleDrag: BindingMatcher
+        var togglePinch: BindingMatcher
         var leftClick: BindingMatcher
         var rightClick: BindingMatcher
         var middleClick: BindingMatcher
@@ -97,6 +98,7 @@ struct BindingTable {
             toggleDrag: BindingMatcher(f.toggleDrag),
             toggleRightDrag: BindingMatcher(f.toggleRightDrag),
             toggleMiddleDrag: BindingMatcher(f.toggleMiddleDrag),
+            togglePinch: BindingMatcher(f.togglePinch),
             leftClick: BindingMatcher(f.leftClick),
             rightClick: BindingMatcher(f.rightClick),
             middleClick: BindingMatcher(f.middleClick),

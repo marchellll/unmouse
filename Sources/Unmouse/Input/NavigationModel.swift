@@ -20,6 +20,8 @@ final class NavigationModel {
     /// Modifiers captured when the hold started, so the drag stays a ⌘-click and the like.
     var dragFlags: CGEventFlags = []
     var dragging: Bool { dragButton != nil }
+    /// Pinch hold is on: move keys zoom instead of steering the pointer.
+    var pinching = false
     var bindings = BindingTable.empty
     let motion = FreeMotion()
     var onTutorial: ((TutorialEvent) -> Void)?
@@ -199,6 +201,7 @@ final class NavigationModel {
 
     func enterGrid() {
         InputTrace.log("mode → grid")
+        endPinch()
         let screen = screenForCursor()
         let idx = NSScreen.screens.firstIndex(of: screen) ?? 0
         gridState = GridState(
@@ -227,6 +230,7 @@ final class NavigationModel {
 
     func enterFree(fromGrid: Bool) {
         InputTrace.log("mode → free fromGrid=\(fromGrid)")
+        endPinch()
         motion.resetMotionClocks()
         motion.resetSpeedDemo()
         motion.releaseStaleMoveHolds(bindings: bindings.free)
@@ -246,6 +250,7 @@ final class NavigationModel {
 
     func enterHint() {
         InputTrace.log("mode → hint")
+        endPinch()
         hintLoadGeneration &+= 1
         let generation = hintLoadGeneration
         stopDisplayLink()
@@ -275,6 +280,7 @@ final class NavigationModel {
     func exitToIdle(keepDrag: Bool = false) {
         InputTrace.log("mode → idle keepDrag=\(keepDrag)")
         if !keepDrag, dragging { endDrag(notifyTutorial: false) }
+        endPinch()
         mode = .idle
         gridState = nil
         hintState = HintState()
@@ -707,6 +713,9 @@ final class NavigationModel {
         if let matched = clickMatch(b.toggleMiddleDrag, key: kind, flags: flags) {
             toggleHold(.middle, flags: matched); return true
         }
+        if clickMatch(b.togglePinch, key: kind, flags: flags) != nil {
+            togglePinchHold(); return true
+        }
         if let matched = clickMatch(b.leftClick, key: kind, flags: flags) {
             if dragging { endDrag(notifyTutorial: true) } else { performLeftClick(flags: matched) }
             endFreeModeIfNeeded(); return true
@@ -762,6 +771,7 @@ final class NavigationModel {
         let matchers: [BindingMatcher] = mode == .free
             ? [
                 bindings.free.toggleDrag, bindings.free.toggleRightDrag, bindings.free.toggleMiddleDrag,
+                bindings.free.togglePinch,
                 bindings.free.leftClick, bindings.free.rightClick, bindings.free.middleClick,
             ]
             : [
@@ -1143,6 +1153,26 @@ final class NavigationModel {
         onTutorial?(.dragStarted)
     }
 
+    private func togglePinchHold() {
+        if pinching {
+            endPinch()
+            return
+        }
+        if dragging { endDrag(notifyTutorial: false) }
+        pinching = true
+        motion.resetPinch()
+        motion.heldKeys.setDragging(true)
+        InputTrace.log("pinch on")
+    }
+
+    private func endPinch() {
+        guard pinching else { return }
+        pinching = false
+        motion.resetPinch()
+        motion.heldKeys.setDragging(dragging)
+        InputTrace.log("pinch off")
+    }
+
     /// Move onto the aimed cell when there is one, hold the button, and drop into free mode so the drag can move.
     private func performGridHold(_ button: MouseButton, flags: CGEventFlags, state: GridState) {
         if dragButton != nil, dragButton != button {
@@ -1177,7 +1207,8 @@ final class NavigationModel {
         guard mode == .free else { return }
         let origin = PointerController.location
         let result = motion.tick(
-            dt: dt, free: app.config.free, bindings: bindings.free, drag: dragButton, dragFlags: dragFlags
+            dt: dt, free: app.config.free, bindings: bindings.free,
+            drag: dragButton, dragFlags: dragFlags, pinch: pinching
         )
         if dragging, app.tutorial?.progress?.arenaFocus == .drag {
             let next = PointerController.location
@@ -1205,7 +1236,7 @@ final class NavigationModel {
             onTutorial?(ev)
         }
         app.tutorial?.showSpeedTenthsLeft(motion.speedTenthsLeft)
-        app.overlayController?.syncFreeDot(dragging: dragging)
+        app.overlayController?.syncFreeDot(dragging: dragging || pinching)
     }
 
     private func endFreeMoveLog() {

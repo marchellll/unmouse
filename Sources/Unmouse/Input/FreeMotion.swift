@@ -20,6 +20,8 @@ final class FreeMotion {
     private var scrollHeld: TimeInterval = 0
     private var scrollFracX: Double = 0
     private var scrollFracY: Double = 0
+    private var pinchHeld: TimeInterval = 0
+    private var pinchFrac: Double = 0
     private var speedClock = SpeedDemoClock()
     private var speedDemoFor: TutorialEvent?
 
@@ -28,8 +30,14 @@ final class FreeMotion {
         scrollHeld = 0
         scrollFracX = 0
         scrollFracY = 0
+        resetPinch()
         // ponytail: speed clock stays. tap reset calls resetAll often; wiping it
         // there made the Z/X step never reach 1s while HID still moved.
+    }
+
+    func resetPinch() {
+        pinchHeld = 0
+        pinchFrac = 0
     }
 
     func resetSpeedDemo() {
@@ -109,7 +117,7 @@ final class FreeMotion {
     /// Tick free-mode motion. Does not touch tutorial or overlays.
     func tick(
         dt: TimeInterval, free: FreeConfig, bindings: BindingTable.Free,
-        drag: MouseButton? = nil, dragFlags: CGEventFlags = []
+        drag: MouseButton? = nil, dragFlags: CGEventFlags = [], pinch: Bool = false
     ) -> MotionResult {
         var result = MotionResult()
         if speedLatch.releasePending {
@@ -139,7 +147,7 @@ final class FreeMotion {
         // Direction held counts as moved for the Z/X tutorial clock — pixel step can
         // be 0 for a frame (accel at 0, subpixel) while the user is clearly steering.
         let steering = left || right || up || down
-        if steering {
+        if steering, !pinch {
             moveHeld += min(dt, 0.05)
             result.moved = true
         } else {
@@ -153,8 +161,31 @@ final class FreeMotion {
         if right { dx += step }
         if up { dy -= step }
         if down { dy += step }
-        if dx != 0 || dy != 0 {
-            PointerController.moveBy(dx: dx, dy: dy, drag: drag, flags: dragFlags)
+        if pinch {
+            // Right/up pinch in, left/down pinch out. ⌘-scroll is the zoom apps
+            // apply for a trackpad pinch, so no gesture event is needed.
+            let zoomIn = right || up
+            let zoomOut = left || down
+            if zoomIn || zoomOut {
+                pinchHeld += min(dt, 0.05)
+                let pinchPace = AccelCurve.fraction(knots: free.accelKnots, at: pinchHeld)
+                let rate = free.scrollSpeed * pinchPace * speedMult * 16
+                pinchFrac += (zoomIn ? 1.0 : -1.0) * rate * dt
+                let whole = pinchFrac.rounded(.towardZero)
+                if whole != 0 {
+                    pinchFrac -= whole
+                    PointerController.scroll(dx: 0, dy: whole, command: true)
+                }
+                result.scrolled = true
+            } else {
+                pinchHeld = 0
+            }
+        } else {
+            pinchHeld = 0
+            pinchFrac = 0
+            if dx != 0 || dy != 0 {
+                PointerController.moveBy(dx: dx, dy: dy, drag: drag, flags: dragFlags)
+            }
         }
 
         let scrollUp = bindingHeld(bindings.scrollRaw[.up] ?? [], chordDown: chordDown)

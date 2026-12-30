@@ -407,6 +407,7 @@ struct SettingsView: View {
             bind("Hold click", freeBind(\.toggleDrag), hint: "Presses the left button and holds it, so the pointer drags. Press again to release. Command, Option, Control, or Shift held with the key is sent with the click.")
             bind("Hold right click", freeBind(\.toggleRightDrag), hint: "Holds the right button. Press again to release. Modifiers held with the key are sent with the click.")
             bind("Hold middle click", freeBind(\.toggleMiddleDrag), hint: "Holds the middle button. Press again to release. Modifiers held with the key are sent with the click.")
+            bind("Pinch", freeBind(\.togglePinch), hint: "Press to hold a pinch. Move right or up to pinch in (zoom in), left or down to pinch out. Press again to release. Zoom is sent as Command-scroll, which apps treat like a trackpad pinch.")
             bind("Left click", freeBind(\.leftClick), hint: "Left-clicks and stays in free mode. Press it again within the system double-click time to double-click, and once more to triple-click. A held drag is released instead of a new click. Command, Option, Control, or Shift held with the key is sent with the click.")
             bind("Right click", freeBind(\.rightClick), hint: "Right-clicks and stays in free mode. Modifiers held with the key are sent with the click.")
             bind("Middle click", freeBind(\.middleClick), hint: "Middle-clicks and stays in free mode. Modifiers held with the key are sent with the click.")

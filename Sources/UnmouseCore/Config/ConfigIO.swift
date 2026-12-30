@@ -106,7 +106,7 @@ public enum ConfigValidator {
             b.free.moveLeft, b.free.moveDown, b.free.moveUp, b.free.moveRight,
             b.free.faster, b.free.slower, b.free.scrollUp, b.free.scrollDown,
             b.free.scrollLeft, b.free.scrollRight, b.free.toggleDrag,
-            b.free.toggleRightDrag, b.free.toggleMiddleDrag,
+            b.free.toggleRightDrag, b.free.toggleMiddleDrag, b.free.togglePinch,
             b.free.leftClick, b.free.rightClick, b.free.middleClick, b.free.cancel,
         ])
         checkDuplicates(mode: "hint", groups: [

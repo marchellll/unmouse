@@ -84,8 +84,15 @@ struct CoachView: View {
         let scroll = "\(label(b.free.scrollLeft)) \(label(b.free.scrollDown)) \(label(b.free.scrollUp)) \(label(b.free.scrollRight))"
         let click = label(b.free.leftClick)
         let drag = label(b.free.toggleDrag)
+        let pinch = label(b.free.togglePinch)
         let cancel = label(b.free.cancel)
 
+        if model.nav.pinching {
+            return [
+                "\(pinch) or \(cancel) release",
+                "\(move) zoom in/out · \(click) click",
+            ]
+        }
         if model.nav.dragging {
             return [
                 "\(click) or \(drag) drop",

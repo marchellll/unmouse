@@ -194,9 +194,12 @@ sequenceDiagram
 
     loop every display frame while in free mode
         DL->>N: onTick(dt)
-        N->>FM: tick(dt, free config, bindings, dragging)
-        opt a move key is held
+        N->>FM: tick(dt, free config, bindings, dragging, pinching)
+        opt a move key is held and pinch is off
             FM->>PC: moveBy(dx, dy)
+        end
+        opt pinch is on and a move key is held
+            FM->>PC: scroll(dy, command: true) for zoom
         end
         opt a scroll key is held
             FM->>PC: scroll(dx, dy, command when Cmd and vertical)
@@ -214,6 +217,8 @@ sequenceDiagram
 ```
 
 Held move keys add `speed × curve × fast/slow × dt` points. `AccelCurve` maps how long the direction has been held to a fraction of top speed. `linear` is already at the top, `diagonal` ramps there, `glide` is the tuned curve. Scroll uses the same curve and posts whole pixels, keeping the fraction for the next frame. ⌘ plus a vertical scroll keeps the ⌘ flag on the event so the app underneath zooms. Horizontal scroll stays plain.
+
+`toggle_pinch` is a held state like a drag. While it is on, move keys do not steer: right or up posts ⌘-scroll up (zoom in), left or down posts ⌘-scroll down (zoom out), using the same curve and rate as scroll keys. The binding toggles it off, and leaving free mode clears it.
 
 `SpeedModifierLatch` exists because a move-key or scroll-key report drops Z and X, so those keys look released while the finger is still down. A release waits 50 ms, and longer while a move or scroll key is down. If HID still says the key is down, the release is thrown away.
 

@@ -117,6 +117,7 @@ scroll_right = ["/"]
 toggle_drag = ["r"]          # toggle a held left click; ⌘ ⌥ ⌃ ⇧ pass through
 toggle_right_drag = ["e"]
 toggle_middle_drag = ["w"]
+toggle_pinch = ["t"]         # hold pinch: right/up zoom in, left/down zoom out
 left_click = ["f", "space", "return"]           # stays; a held left drag drops instead
 right_click = ["d"]
 middle_click = ["s"]

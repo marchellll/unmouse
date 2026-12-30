@@ -32,10 +32,7 @@ struct ConfigTests {
     }
 
     @Test func allExampleConfigsValidate() throws {
-        let urls = try FileManager.default.contentsOfDirectory(
-            at: exampleConfigsDirectory(),
-            includingPropertiesForKeys: nil
-        ).filter { $0.pathExtension == "toml" }
+        let urls = try exampleConfigURLs()
         #expect(!urls.isEmpty)
         for url in urls {
             let text = try String(contentsOf: url, encoding: .utf8)
@@ -46,6 +43,26 @@ struct ConfigTests {
             let overlaps = errors.filter { if case .gridShortcutOverlapsChars = $0 { true } else { false } }
             #expect(overlaps.isEmpty, "\(url.lastPathComponent): \(overlaps)")
         }
+    }
+
+    @Test func everyExampleHasPinchBinding() throws {
+        #expect(AppConfig.default.bindings.free.togglePinch == ["t"])
+        for url in try exampleConfigURLs() {
+            let text = try String(contentsOf: url, encoding: .utf8)
+            let config = try ConfigIO.decode(from: text)
+            #expect(!config.bindings.free.togglePinch.isEmpty, "\(url.lastPathComponent): missing toggle_pinch")
+        }
+
+        let colemak = try ConfigIO.decode(from: String(
+            contentsOf: exampleConfigsDirectory().appending(path: "colemak.example.config.toml"),
+            encoding: .utf8
+        ))
+        #expect(colemak.bindings.free.togglePinch == ["g"])
+
+        let encoded = try ConfigIO.encode(AppConfig.default)
+        #expect(encoded.contains("toggle_pinch"))
+        let decoded = try ConfigIO.decode(from: encoded)
+        #expect(decoded.bindings.free.togglePinch == ["t"])
     }
 
     @Test func depthOutOfRange() {
@@ -237,5 +254,12 @@ struct ConfigTests {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .appending(path: "configs-example")
+    }
+
+    private func exampleConfigURLs() throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(
+            at: exampleConfigsDirectory(),
+            includingPropertiesForKeys: nil
+        ).filter { $0.pathExtension == "toml" }
     }
 }

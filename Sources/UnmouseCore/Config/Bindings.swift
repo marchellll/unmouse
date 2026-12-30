@@ -121,6 +121,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
     public var toggleDrag: [String]
     public var toggleRightDrag: [String]
     public var toggleMiddleDrag: [String]
+    public var togglePinch: [String]
     public var leftClick: [String]
     public var rightClick: [String]
     public var middleClick: [String]
@@ -139,6 +140,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
         case toggleDrag = "toggle_drag"
         case toggleRightDrag = "toggle_right_drag"
         case toggleMiddleDrag = "toggle_middle_drag"
+        case togglePinch = "toggle_pinch"
         case leftClick = "left_click"
         case rightClick = "right_click"
         case middleClick = "middle_click"
@@ -159,6 +161,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
         toggleDrag: [String] = ["r"],
         toggleRightDrag: [String] = ["e"],
         toggleMiddleDrag: [String] = ["w"],
+        togglePinch: [String] = ["t"],
         leftClick: [String] = ["f", "space", "return"],
         rightClick: [String] = ["d"],
         middleClick: [String] = ["s"],
@@ -177,6 +180,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
         self.toggleDrag = toggleDrag
         self.toggleRightDrag = toggleRightDrag
         self.toggleMiddleDrag = toggleMiddleDrag
+        self.togglePinch = togglePinch
         self.leftClick = leftClick
         self.rightClick = rightClick
         self.middleClick = middleClick
@@ -199,6 +203,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
         toggleDrag = try c.decodeIfPresent([String].self, forKey: .toggleDrag) ?? fresh.toggleDrag
         toggleRightDrag = try c.decodeIfPresent([String].self, forKey: .toggleRightDrag) ?? fresh.toggleRightDrag
         toggleMiddleDrag = try c.decodeIfPresent([String].self, forKey: .toggleMiddleDrag) ?? fresh.toggleMiddleDrag
+        togglePinch = try c.decodeIfPresent([String].self, forKey: .togglePinch) ?? fresh.togglePinch
         leftClick = try c.decodeIfPresent([String].self, forKey: .leftClick) ?? fresh.leftClick
         rightClick = try c.decodeIfPresent([String].self, forKey: .rightClick) ?? fresh.rightClick
         middleClick = try c.decodeIfPresent([String].self, forKey: .middleClick) ?? fresh.middleClick
@@ -220,6 +225,7 @@ public struct FreeBindings: Codable, Sendable, Equatable {
         try c.encode(toggleDrag, forKey: .toggleDrag)
         try c.encode(toggleRightDrag, forKey: .toggleRightDrag)
         try c.encode(toggleMiddleDrag, forKey: .toggleMiddleDrag)
+        try c.encode(togglePinch, forKey: .togglePinch)
         try c.encode(leftClick, forKey: .leftClick)
         try c.encode(rightClick, forKey: .rightClick)
         try c.encode(middleClick, forKey: .middleClick)

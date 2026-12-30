@@ -117,6 +117,7 @@ scroll_right = ["z"]
 toggle_drag = ["p"]
 toggle_right_drag = ["."]
 toggle_middle_drag = [","]
+toggle_pinch = ["y"]   # physical T
 left_click = ["u", "space", "return"]
 right_click = ["e"]
 middle_click = ["o"]
